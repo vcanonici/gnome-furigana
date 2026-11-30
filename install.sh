@@ -383,8 +383,13 @@ install_system_catalogs() {
 }
 
 current_language() {
-    busctl get-property org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
-        org.freedesktop.Accounts.User Language 2>/dev/null | awk -F'"' '{print $2}'
+    local uid
+    uid=$(id -u)
+    # An SSH-only user may not have an exported AccountsService object yet.
+    busctl call org.freedesktop.Accounts /org/freedesktop/Accounts \
+        org.freedesktop.Accounts FindUserById x "$uid" >/dev/null 2>&1 || true
+    busctl get-property org.freedesktop.Accounts "/org/freedesktop/Accounts/User$uid" \
+        org.freedesktop.Accounts.User Language 2>/dev/null | awk -F'"' '{print $2}' || true
 }
 
 configure_language() {
