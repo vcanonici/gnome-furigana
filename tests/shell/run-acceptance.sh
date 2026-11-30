@@ -144,6 +144,12 @@ run_scenarios() {
     point="$(shell_eval "furiganaProbe.hover('設定')")"
     [[ "$point" == null ]] && point="$(shell_eval "furiganaProbe.hover('電源')")"
     [[ "$point" == null ]] && point="$(shell_eval "furiganaProbe.hover('有線')")"
+    if [[ "$point" == null ]]; then
+        # Minimal cloud desktops can have only icon buttons in Quick Settings.
+        shell_eval 'furiganaProbe.addHoverSample()' > /dev/null
+        sleep 2
+        point="$(shell_eval "furiganaProbe.hover('設定')")"
+    fi
     log "hovering $point"
     sleep 1.5
     shell_eval 'furiganaProbe.nudge(1, 0)' > /dev/null

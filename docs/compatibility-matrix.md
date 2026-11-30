@@ -1,7 +1,7 @@
 # Matriz de compatibilidade — 0.3.0
 
 Alvos: Ubuntu 24.04 com GNOME Shell 46 e Ubuntu 26.04 com GNOME Shell 50.
-A aceitação headless foi executada no GNOME Shell 50.1.
+A aceitação headless passou no GNOME Shell 46.0 e 50.1.
 
 | Área | Estado | Observações |
 |---|---|---|

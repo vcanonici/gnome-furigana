@@ -87,6 +87,11 @@
             tooltipVisible: tooltip()?.visible === true && tooltip().opacity > 0,
             tooltipText: tooltip() ? tooltip().get_children().map(label => label.text) : [],
         }),
+        addHoverSample: () => {
+            const sample = new St.Label({text: '設定', style_class: 'popup-menu-item'});
+            quickSettingsMenu().box.add_child(sample);
+            return 'added';
+        },
         hover: needle => {
             const point = kanjiPoint(needle);
             if (point)
