@@ -8,7 +8,7 @@ Transforma a interface japonesa do GNOME num ambiente de estudo:
 - **tradução pt-BR de uma palavra** ao deixar o mouse parado sobre ela por 2 segundos (Shell);
 - **painel "Furigana" dentro das Configurações** do GNOME.
 
-Alvo: **Ubuntu 24.04 · GNOME Shell 46 · Wayland · x86_64**. Estado: **experimental (0.1.0)**.
+Alvo: **Ubuntu 24.04 com GNOME Shell 46 ou Ubuntu 26.04 com GNOME Shell 50 · Wayland · x86_64**.
 
 ## Instalar
 
@@ -64,10 +64,10 @@ Apps GTK ── LANGUAGE=ja@furigana:ja ── catálogos gerados pelo mesmo ser
 ### O painel nas Configurações
 
 O `gnome-control-center` não aceita plugins, então o release inclui um binário das Configurações
-46.7 compilado a partir do **pacote-fonte do próprio Ubuntu** com um painel a mais. Ele é instalado
+compilado a partir do **pacote-fonte do próprio Ubuntu** com um painel a mais. Ele é instalado
 em `~/.local/share/gnome-furigana/settings` e ativado só para o seu usuário por *overrides* de
 `org.gnome.Settings.desktop` e do serviço D-Bus — o pacote do sistema fica intacto. Quando o Ubuntu
-atualizar o `gnome-control-center`, rode o instalador de novo para obter um build correspondente
+atualizar o `gnome-control-center`, rode o instalador de novo quando houver um build correspondente
 (ou `--no-settings-panel`; as mesmas opções existem em *Extensões → Furigana*).
 
 ## O que é suportado
@@ -92,7 +92,7 @@ npm run check                 # lint + testes + build (Nx, igual à CI)
 packaging/stage-release.sh    # dist/gnome-furigana-<versão>-x86_64.tar.gz
 ```
 
-Testes de aceitação num GNOME Shell 46 headless (apenas em VM descartável):
+Testes de aceitação num GNOME Shell 46 ou 50 headless (apenas em VM descartável):
 `tests/shell/run-acceptance.sh`. Detalhes em [docs/development.md](docs/development.md) e o
 contrato D-Bus em [docs/protocol-dbus.md](docs/protocol-dbus.md).
 

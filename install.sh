@@ -108,10 +108,12 @@ check_platform() {
     shell_version="$(gnome-shell --version 2>/dev/null | awk '{print $3}')"
     log "sistema: $os_id $os_version · GNOME Shell ${shell_version:-ausente} · sessão ${XDG_SESSION_TYPE:-?}"
     [[ "$(uname -m)" == x86_64 ]] || die "apenas x86_64 é suportado" 3
-    if [[ "$os_id $os_version" != "ubuntu 24.04" || "${shell_version%%.*}" != 46 ]]; then
-        ((OPT_FORCE)) || die "suportado apenas Ubuntu 24.04 + GNOME Shell 46 (use --force para tentar)" 3
-        warn "sistema não suportado; continuando por causa de --force"
-    fi
+    case "$os_id:$os_version:${shell_version%%.*}" in
+      ubuntu:24.04:46|ubuntu:26.04:50) ;;
+      *)
+        ((OPT_FORCE)) || die "suportado em Ubuntu 24.04 / GNOME 46 e Ubuntu 26.04 / GNOME 50 (use --force para tentar)" 3
+        warn "sistema não suportado; continuando por causa de --force" ;;
+    esac
 }
 
 missing_apt_packages() {
@@ -245,15 +247,24 @@ enable_extension() {
 }
 
 install_settings_panel() {
-    local target="$APP_DATA/settings"
-    if ((!OPT_SETTINGS_PANEL)) || [[ ! -x "$RELEASE_DIR/settings/bin/gnome-control-center" ]]; then
+    local target="$APP_DATA/settings" candidate installed
+    installed="$(dpkg-query -W -f='${Version}' gnome-control-center 2>/dev/null || true)"
+    local matching=""
+    for candidate in "$RELEASE_DIR/settings" "$RELEASE_DIR/settings/"*; do
+        if [[ -n "$installed" && -x "$candidate/bin/gnome-control-center" &&
+            -f "$candidate/VERSION" && "$(<"$candidate/VERSION")" == "$installed" ]]; then
+            matching="$candidate"
+            break
+        fi
+    done
+    if ((!OPT_SETTINGS_PANEL)) || [[ -z "$matching" ]]; then
         log "painel nas Configurações: não instalado (use as preferências da extensão)"
         remove_stale_settings_panel
         return
     fi
     log "Configurações com painel Furigana → $target"
     rm -rf "$target"
-    cp -a "$RELEASE_DIR/settings" "$target"
+    cp -a "$matching" "$target"
     record "$target"
     install -d "$DATA_HOME/applications"
     # The panel loader resolves gnome-<panel>-panel.desktop through XDG data dirs.
@@ -372,8 +383,13 @@ install_system_catalogs() {
 }
 
 current_language() {
-    busctl get-property org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
-        org.freedesktop.Accounts.User Language 2>/dev/null | awk -F'"' '{print $2}'
+    local uid
+    uid=$(id -u)
+    # An SSH-only user may not have an exported AccountsService object yet.
+    busctl call org.freedesktop.Accounts /org/freedesktop/Accounts \
+        org.freedesktop.Accounts FindUserById x "$uid" >/dev/null 2>&1 || true
+    busctl get-property org.freedesktop.Accounts "/org/freedesktop/Accounts/User$uid" \
+        org.freedesktop.Accounts.User Language 2>/dev/null | awk -F'"' '{print $2}' || true
 }
 
 configure_language() {

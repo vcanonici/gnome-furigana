@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — Ubuntu 26.04 e GNOME 50
+
+- Extensão e instalação compatíveis com GNOME 46 e 50.
+- O instalador só usa o painel de Definições compilado para a versão
+  exata de `gnome-control-center` instalada.
+- Aceitação headless no GNOME 50 valida leituras, tradução no hover e
+  remoção das anotações ao desativar a extensão.
+
 ## 0.2.1 — painel das Configurações e instalação a partir do código
 
 - **Configurações não travam mais no painel Furigana**: chaves ausentes no schema escondem a

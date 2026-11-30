@@ -4,7 +4,7 @@
 // returns a plain value that Eval serialises for the script to assert on.
 /* global global, Main, imports */
 (() => {
-    const {Clutter, St} = imports.gi;
+    const {Clutter, GLib, St} = imports.gi;
     const seat = Clutter.get_default_backend().get_default_seat();
     const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     // Literal ranges: gdbus parses the Eval argument as GVariant text and eats backslashes.
@@ -31,7 +31,10 @@
         actor => actor instanceof St.Label && actor.mapped && KANJI.test(actor.text));
 
     function movePointer(x, y) {
-        pointer.notify_absolute_motion(global.get_current_time() * 1000, x, y);
+        // Warp first so the virtual motion starts on the requested monitor, including
+        // when GNOME 50 has a pointer barrier at the edge of a headless monitor.
+        seat.warp_pointer(Math.round(x), Math.round(y));
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
     }
 
     /** Center of the first kanji character of the label whose text includes `needle`. */
@@ -84,6 +87,11 @@
             tooltipVisible: tooltip()?.visible === true && tooltip().opacity > 0,
             tooltipText: tooltip() ? tooltip().get_children().map(label => label.text) : [],
         }),
+        addHoverSample: () => {
+            const sample = new St.Label({text: '設定', style_class: 'popup-menu-item'});
+            quickSettingsMenu().box.add_child(sample);
+            return 'added';
+        },
         hover: needle => {
             const point = kanjiPoint(needle);
             if (point)
