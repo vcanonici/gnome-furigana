@@ -113,7 +113,7 @@ start_shell() {
     exit 1
 }
 
-# shellcheck disable=SC2317  # invoked through the EXIT trap
+# shellcheck disable=SC2317,SC2329  # invoked through the EXIT trap
 stop_shell() {
     [[ -n "$SHELL_PID" ]] || return 0
     kill "$SHELL_PID" 2>/dev/null || true
