@@ -7,16 +7,22 @@ permissions:
   contents: write
 jobs:
   settings-fork:
-    # GNOME Settings 46.7 with the Furigana panel, built against Ubuntu 24.04 libraries.
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
+    strategy:
+      matrix:
+        include:
+          - ubuntu: '24.04'
+            shell: '46'
+          - ubuntu: '26.04'
+            shell: '50'
+    container: ubuntu:${{ matrix.ubuntu }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build gnome-control-center fork
+      - name: Build Settings fork for GNOME ${{ matrix.shell }}
         run: settings-panel/build-fork.sh "$PWD/build/settings"
       - uses: actions/upload-artifact@v4
         with:
-          name: settings-fork
+          name: settings-fork-${{ matrix.shell }}
           path: build/settings
   release:
     needs: settings-fork
@@ -33,10 +39,10 @@ jobs:
       - run: node ci/cli.mjs run --full
       - uses: actions/download-artifact@v4
         with:
-          name: settings-fork
+          pattern: settings-fork-*
           path: build/settings
       - name: Stage release
-        run: chmod +x build/settings/bin/* && SETTINGS_FORK_DIR="$PWD/build/settings" packaging/stage-release.sh
+        run: chmod +x build/settings/*/bin/* && SETTINGS_FORK_DIR="$PWD/build/settings" packaging/stage-release.sh
       # A manual run (workflow_dispatch) on a branch stops here: the exact package is kept
       # as an artifact for a VM test before anything is published.
       - uses: actions/upload-artifact@v4

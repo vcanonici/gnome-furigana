@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds GNOME Settings (gnome-control-center) from Ubuntu 24.04's own source package,
+# Builds GNOME Settings (gnome-control-center) from the current Ubuntu LTS source package,
 # adds the "Furigana" panel and writes a relocatable install tree to OUTPUT_DIR:
 #
 #   OUTPUT_DIR/bin/gnome-control-center
@@ -8,7 +8,7 @@
 #
 # Only the binary is taken: it is configured with prefix /usr and Ubuntu's flags, so it
 # reuses the identical data files of the installed package. Runs as root in an
-# ubuntu:24.04 container (CI) or with sudo in a disposable VM.
+# Ubuntu 24.04/26.04 container (CI) or with sudo in a disposable VM.
 #
 # Usage: settings-panel/build-fork.sh OUTPUT_DIR
 set -euo pipefail
@@ -60,12 +60,18 @@ add_panel() {
 build_binary() {
     log "configuring and building"
     # Meson shlex-splits CFLAGS, so the escaped quotes reach the compiler intact.
+    local flags=() logo=/usr/share/pixmaps/ubuntu-logo-text
+    case "$PACKAGE_VERSION" in
+        1:46.*) flags=(-Dsnap=true); logo+=.png ;;
+        1:50.*) flags=(-Dinsights=true); logo+=.svg ;;
+        *) log "unsupported Settings version: $PACKAGE_VERSION"; exit 1 ;;
+    esac
+    local dark_logo="${logo%.*}-dark.${logo##*.}"
     CFLAGS='-O2 -DSSHD_SERVICE=\"ssh.service\" -DSSHD_SOCKET=\"ssh.socket\"' \
         meson setup "$WORK_DIR/build" "$SOURCE_DIR" --prefix=/usr --buildtype=plain \
         -Db_lto=false -Dlocation-services=enabled -Dprivileged_group=sudo -Dwhoopsie=true \
-        -Ddocumentation=false -Dtests=false -Dsnap=true -Dmalcontent=true \
-        -Ddistributor_logo=/usr/share/pixmaps/ubuntu-logo-text.png \
-        -Ddark_mode_distributor_logo=/usr/share/pixmaps/ubuntu-logo-text-dark.png > "$WORK_DIR/meson.log"
+        -Ddocumentation=false -Dtests=false -Dmalcontent=true "${flags[@]}" \
+        -Ddistributor_logo="$logo" -Ddark_mode_distributor_logo="$dark_logo" > "$WORK_DIR/meson.log"
     ninja -C "$WORK_DIR/build" shell/gnome-control-center panels/furigana/gnome-furigana-panel.desktop
 }
 

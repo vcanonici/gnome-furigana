@@ -2,8 +2,8 @@
   "uuid": "furigana@vcanonici.github.io",
   "name": "Furigana",
   "description": "Furigana acima do kanji e tradução pt-BR ao parar o mouse na interface japonesa do GNOME Shell.",
-  "shell-version": ["46"],
+  "shell-version": ["46", "50"],
   "url": "https://github.com/vcanonici/gnome-furigana",
   "settings-schema": "org.gnome.shell.extensions.furigana",
-  "version-name": "0.2.1"
+  "version-name": "0.3.0"
 }

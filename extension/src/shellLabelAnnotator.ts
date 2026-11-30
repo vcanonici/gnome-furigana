@@ -36,12 +36,20 @@ interface OverviewEvents {
 }
 const overview = (): OverviewEvents => Main.overview as OverviewEvents;
 
+function getCursorTracker(): Meta.CursorTracker {
+    // Mutter 50 moved cursor ownership from the display to its backend.
+    const backend = global.backend as typeof global.backend & {
+        get_cursor_tracker?(): Meta.CursorTracker;
+    };
+    return backend.get_cursor_tracker?.() ?? Meta.CursorTracker.get_for_display(global.display);
+}
+
 export class ShellLabelAnnotator {
     private readonly overlay = new St.Widget({name: `${OWN_ACTOR_PREFIX}overlay`, reactive: false});
     private readonly labels = new Map<St.Label, AnnotatedLabel>();
     private readonly destroySignals = new Map<St.Label, number>();
     private readonly eventSignal: number;
-    private readonly cursorTracker = Meta.CursorTracker.get_for_display(global.display);
+    private readonly cursorTracker = getCursorTracker();
     private readonly cursorSignal: number;
     private readonly overviewSignal: number;
     private readonly rescanSource: number;

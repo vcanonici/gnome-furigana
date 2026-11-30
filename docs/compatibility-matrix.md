@@ -1,6 +1,7 @@
-# Matriz de compatibilidade — 0.1.0
+# Matriz de compatibilidade — 0.3.0
 
-Verificado em VM Ubuntu 24.04.5, GNOME Shell 46.0, gnome-control-center 1:46.7-0ubuntu0.24.04.6.
+Alvos: Ubuntu 24.04 com GNOME Shell 46 e Ubuntu 26.04 com GNOME Shell 50.
+A aceitação headless foi executada no GNOME Shell 50.1.
 
 | Área | Estado | Observações |
 |---|---|---|
@@ -9,4 +10,4 @@ Verificado em VM Ubuntu 24.04.5, GNOME Shell 46.0, gnome-control-center 1:46.7-0
 | Snap / Flatpak | não suportado | catálogos próprios dentro do pacote |
 | Texto que não vem do gettext | não suportado | nomes de arquivos, conteúdo de documentos |
 | Painel nas Configurações | experimental | exige o build correspondente à versão instalada do g-c-c |
-| Outras versões do GNOME | não suportado | `shell-version: ["46"]` |
+| Outras versões do GNOME | não suportado | `shell-version: ["46", "50"]` |

@@ -6,14 +6,14 @@ service/          Rust: morphology (Lindera), alignment, glossary, jmdict_index,
 settings-panel/   painel C/GTK4 do gnome-control-center e build-fork.sh
 data/             glossário pt-BR curado (embutido no binário do serviço)
 packaging/        unidades systemd/D-Bus e stage-release.sh
-tests/shell/      aceitação num GNOME Shell 46 headless (apenas VM)
+tests/shell/      aceitação num GNOME Shell 46 ou 50 headless (apenas VM)
 ```
 
 `npm run check` executa os targets Nx `lint`, `test` e `build` (o mesmo que a CI).
 
 ## Testar no Shell sem sair da sessão
 
-Não teste num desktop real: use uma VM descartável com Ubuntu 24.04 e
+Não teste num desktop real: use uma VM descartável com Ubuntu 24.04 ou 26.04 e
 `tests/shell/run-acceptance.sh`, que inicia `gnome-shell --headless` com locale japonês num D-Bus
 privado, abre as configurações rápidas, move um ponteiro virtual e verifica os critérios de aceite.
 O harness instala uma extensão **só de teste** (`unsafe-mode@furigana-tests`) para liberar
@@ -30,6 +30,6 @@ Armadilhas encontradas (ver `AgentDATA/Knowledge/`):
 
 ## Release
 
-Tag `vX.Y.Z` → `.github/workflows/release.yml` compila o fork das Configurações num contêiner
-`ubuntu:24.04`, roda `npm run check`, monta o tarball com `packaging/stage-release.sh` e publica o
+Tag `vX.Y.Z` → `.github/workflows/release.yml` compila o fork das Configurações nos contêineres
+`ubuntu:24.04` e `ubuntu:26.04`, roda `npm run check`, monta o tarball com `packaging/stage-release.sh` e publica o
 release com checksum SHA-256 (verificado pelo `install.sh`).

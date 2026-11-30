@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end acceptance test of gnome-furigana inside a throwaway headless GNOME Shell 46.
+# End-to-end acceptance test of gnome-furigana inside a throwaway headless GNOME Shell 46 or 50.
 # Run INSIDE a test VM (never on a real desktop session) after install.sh:
 #
 #   tests/shell/run-acceptance.sh [output-dir]
@@ -143,6 +143,7 @@ run_scenarios() {
 
     point="$(shell_eval "furiganaProbe.hover('設定')")"
     [[ "$point" == null ]] && point="$(shell_eval "furiganaProbe.hover('電源')")"
+    [[ "$point" == null ]] && point="$(shell_eval "furiganaProbe.hover('有線')")"
     log "hovering $point"
     sleep 1.5
     shell_eval 'furiganaProbe.nudge(1, 0)' > /dev/null
